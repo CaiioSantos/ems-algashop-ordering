@@ -9,6 +9,7 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.o
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.AbstractPresentationIT;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
+import com.algaworks.algashop.ordering.utils.MockJwtDecoderFactory;
 import io.restassured.RestAssured;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
@@ -47,6 +48,28 @@ public class OrderControllerIT extends AbstractPresentationIT {
     @AfterAll
     public static void afterAll() {
         AbstractPresentationIT.stopMock();
+    }
+
+    @Test
+    public void shouldReturnOnlyAuthenticatedCustomersOrders() {
+        assertOrdersBelongToCustomer(
+                MockJwtDecoderFactory.JOHN_CUSTOMER_TOKEN_VALUE,
+                validCustomerId);
+        assertOrdersBelongToCustomer(
+                MockJwtDecoderFactory.SOPHIA_CUSTOMER_TOKEN_VALUE,
+                UUID.fromString("f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1"));
+    }
+
+    private void assertOrdersBelongToCustomer(String token, UUID customerId) {
+        givenAuthenticated(token)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .get("/api/v1/orders")
+                .then()
+                .assertThat()
+                .statusCode(HttpStatus.OK.value())
+                .body("totalElements", Matchers.greaterThan(0))
+                .body("content.customer.id", Matchers.everyItem(Matchers.equalTo(customerId.toString())));
     }
 
     @Test

@@ -22,9 +22,22 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: http://auth.algashop.local:8081
+      client:
+        provider:
+          algashop-as:
+            token-uri: http://auth.algashop.local:8081/oauth2/token
+        registration:
+          algashop-ordering-service-client:
+            provider: algashop-as
+            client-id: algashop-ordering-service
+            client-secret: secret123
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope: products:read
 
 algashop:
   integrations:
     shipping.provider: FAKE
     rapidex.url: http://localhost:8780
     product-catalog.url: http://localhost:8781
+    product-catalog.oauth2ClientRegistrationId: algashop-ordering-service-client

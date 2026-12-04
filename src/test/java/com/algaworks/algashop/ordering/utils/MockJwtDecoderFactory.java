@@ -21,13 +21,18 @@ public class MockJwtDecoderFactory {
             "customers:write"
     };
 
-    public static final String DEFAULT_SUBJECT = "test-user";
+    public static final String DEFAULT_SUBJECT = "6e148bd5-47f6-4022-b9da-07cfaa294f7a";
 
     public static final String DEFAULT_TOKEN_VALUE = "fake.jwt.token";
 
     public static final String NO_SCOPE_TOKEN_VALUE = "fake.jwt.no-scope";
 
     public static final String EXPIRED_TOKEN_VALUE = "fake.jwt.expired";
+    public static final String JOHN_CUSTOMER_TOKEN_VALUE = "fake.jwt.john.customer";
+    public static final String SOPHIA_CUSTOMER_TOKEN_VALUE = "fake.jwt.sophia.customer";
+
+    private static final String JOHN_CUSTOMER_ID = "6e148bd5-47f6-4022-b9da-07cfaa294f7a";
+    private static final String SOPHIA_CUSTOMER_ID = "f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1";
 
 
     public static JwtDecoder createMockJwtDecoder() {
@@ -42,6 +47,14 @@ public class MockJwtDecoderFactory {
         Mockito.when(jwtDecoder.decode(EXPIRED_TOKEN_VALUE))
                 .thenThrow(new RuntimeException("Token is expired"));
 
+        Mockito.when(jwtDecoder.decode(JOHN_CUSTOMER_TOKEN_VALUE))
+                .thenReturn(buildJwt(JOHN_CUSTOMER_TOKEN_VALUE, JOHN_CUSTOMER_ID,
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER"));
+
+        Mockito.when(jwtDecoder.decode(SOPHIA_CUSTOMER_TOKEN_VALUE))
+                .thenReturn(buildJwt(SOPHIA_CUSTOMER_TOKEN_VALUE, SOPHIA_CUSTOMER_ID,
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER"));
+
         return jwtDecoder;
     }
 
@@ -54,6 +67,10 @@ public class MockJwtDecoderFactory {
     }
 
     public static Jwt buildJwt(String tokenValue, String subject, String issuer, String[] scopes) {
+        return buildJwt(tokenValue, subject, issuer, scopes, null);
+    }
+
+    private static Jwt buildJwt(String tokenValue, String subject, String issuer, String[] scopes, String role) {
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(600);
 
@@ -63,6 +80,9 @@ public class MockJwtDecoderFactory {
 
         if (scopes != null && scopes.length > 0) {
             claims.put("scope", String.join(" ", scopes));
+        }
+        if (role != null) {
+            claims.put("roles", role);
         }
 
         return Jwt.withTokenValue(tokenValue)

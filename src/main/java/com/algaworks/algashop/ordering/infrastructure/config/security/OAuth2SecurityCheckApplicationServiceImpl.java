@@ -14,6 +14,8 @@ import java.util.UUID;
 @Service(value = "securityCheck")
 public class OAuth2SecurityCheckApplicationServiceImpl implements SecurityCheckApplicationService {
 
+    public static final String ROLE_CUSTOMER = "ROLE_CUSTOMER";
+
     @Override
     public UUID getAuthenticatedUserId() {
         if (isMachineAuthenticated()) {
@@ -55,13 +57,12 @@ public class OAuth2SecurityCheckApplicationServiceImpl implements SecurityCheckA
             log.debug("No JWT found in the authentication principal", e);
             return false;
         }
-        return jwt.getAudience().contains(jwt.getSubject());
+        return jwt.getAudience() != null && jwt.getAudience().contains(jwt.getSubject());
     }
 
     private Jwt getJwt() {
         Authentication authentication = this.getAuthentication();
         if (authentication.getPrincipal() instanceof Jwt jwt) {
-            jwt.getAudience().contains(jwt.getSubject());
             return jwt;
         }
         throw new IllegalStateException("Authentication principal is not a Jwt");
@@ -70,5 +71,22 @@ public class OAuth2SecurityCheckApplicationServiceImpl implements SecurityCheckA
     @Override
     public boolean canAccessOwnProfile() {
         return this.isAuthenticated() && !this.isMachineAuthenticated();
+    }
+
+    @Override
+    public boolean isCustomer() {
+        return this.hasAuthority(ROLE_CUSTOMER);
+    }
+
+    private boolean hasAuthority(String scopeUserWrite) {
+        Authentication authentication;
+        try {
+            authentication = this.getAuthentication();
+        } catch (IllegalStateException e) {
+            log.debug("No authentication found in the security context", e);
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .anyMatch(grantedAuthority -> grantedAuthority.getAuthority().equals(scopeUserWrite));
     }
 }
