@@ -1,6 +1,8 @@
 package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
+import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerId;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingWithShoppingCart;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
@@ -17,6 +19,7 @@ import com.algaworks.algashop.ordering.core.domain.model.shoppingcart.ShoppingCa
 import com.algaworks.algashop.ordering.core.domain.model.shoppingcart.ShoppingCarts;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.CheckoutInput;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +39,8 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
 
     private final BillingInputDisassembler billingInputDisassembler;
     private final ShippingInputDisassembler shippingInputDisassembler;
+
+    private final SecurityCheckApplicationService checkApplicationService;
 
     @Transactional
     public String checkout(CheckoutInput input) {
@@ -58,6 +63,8 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
                 originAddressService.originAddress().zipCode(),
                 new ZipCode(input.getShipping().getAddress().getZipCode())));
 
+        this.verifyCanOrderFor(shoppingCart.customerId());
+
         Customer customer = customers.ofId(shoppingCart.customerId()).orElseThrow(() -> new CustomerNotFoundException());
 
         Order order = checkoutService.checkout(
@@ -72,5 +79,11 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
         shoppingCarts.add(shoppingCart);
 
         return order.id().value().toString();
+    }
+
+    private void verifyCanOrderFor(CustomerId customerId) {
+        if (!checkApplicationService.isCustomer() && checkApplicationService.getAuthenticatedUserId().equals(customerId)) {
+            throw new AccessDeniedException("Cannot order for customer with id " + customerId + " because the authenticated user is not a customer");
+        }
     }
 }

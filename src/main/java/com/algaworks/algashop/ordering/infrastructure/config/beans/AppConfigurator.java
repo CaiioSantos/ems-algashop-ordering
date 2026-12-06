@@ -3,6 +3,7 @@ package com.algaworks.algashop.ordering.infrastructure.config.beans;
 import com.algaworks.algashop.ordering.core.application.checkout.BuyNowApplicationService;
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
+import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
 import com.algaworks.algashop.ordering.core.domain.model.customer.Customers;
 import com.algaworks.algashop.ordering.core.domain.model.order.BuyNowService;
 import com.algaworks.algashop.ordering.core.domain.model.order.Orders;
@@ -20,7 +21,9 @@ public class AppConfigurator {
                                                              ShippingCostService shippingCostService, OriginAddressService originAddressService,
                                                              Orders orders, Customers customers,
                                                              ShippingInputDisassembler shippingInputDisassembler,
-                                                             BillingInputDisassembler billingInputDisassembler) {
+                                                             BillingInputDisassembler billingInputDisassembler,
+                                                             SecurityCheckApplicationService checkApplicationService
+    ) {
         return new BuyNowApplicationService(
                 buyNowService,
                 productCatalogService,
@@ -29,6 +32,7 @@ public class AppConfigurator {
                 orders,
                 customers,
                 shippingInputDisassembler,
-                billingInputDisassembler);
+                billingInputDisassembler,
+                checkApplicationService);
     }
 }

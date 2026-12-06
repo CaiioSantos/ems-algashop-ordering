@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
+import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.commons.Quantity;
 import com.algaworks.algashop.ordering.core.domain.model.commons.ZipCode;
@@ -19,14 +20,16 @@ import com.algaworks.algashop.ordering.core.domain.model.product.ProductNotFound
 import com.algaworks.algashop.ordering.core.ports.in.checkout.BuyNowInput;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingProduct;
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
+import java.util.UUID;
 
 //@Service
-//@RequiredArgsConstructor
 public class BuyNowApplicationService implements ForBuyingProduct {
 
     private final BuyNowService buyNowService;
@@ -41,17 +44,21 @@ public class BuyNowApplicationService implements ForBuyingProduct {
     private final ShippingInputDisassembler shippingInputDisassembler;
     private final BillingInputDisassembler billingInputDisassembler;
 
+    private final SecurityCheckApplicationService checkApplicationService;
+
 
     public BuyNowApplicationService(BuyNowService buyNowService, ProductCatalogService productCatalogService,
                                     ShippingCostService shippingCostService, OriginAddressService originAddressService,
                                     Orders orders, Customers customers,
                                     ShippingInputDisassembler shippingInputDisassembler,
-                                    BillingInputDisassembler billingInputDisassembler) {
+                                    BillingInputDisassembler billingInputDisassembler,
+                                    SecurityCheckApplicationService checkApplicationService) {
         this.buyNowService = buyNowService;
         this.productCatalogService = productCatalogService;
         this.shippingCostService = shippingCostService;
         this.originAddressService = originAddressService;
         this.orders = orders;
+        this.checkApplicationService = checkApplicationService;
         this.customers = customers;
         this.shippingInputDisassembler = shippingInputDisassembler;
         this.billingInputDisassembler = billingInputDisassembler;
@@ -60,6 +67,8 @@ public class BuyNowApplicationService implements ForBuyingProduct {
     @Transactional
     public String buyNow(BuyNowInput input) {
         Objects.requireNonNull(input);
+
+        this.verifyCanOrderFor(input.getCustomerId());
 
         PaymentMethod paymentMethod = PaymentMethod.valueOf(input.getPaymentMethod());
         CustomerId customerId = new CustomerId(input.getCustomerId());
@@ -87,6 +96,12 @@ public class BuyNowApplicationService implements ForBuyingProduct {
         orders.add(order);
         return order.id().toString();
 
+    }
+
+    private void verifyCanOrderFor(@NotNull UUID customerId) {
+        if (!checkApplicationService.isCustomer() && checkApplicationService.getAuthenticatedUserId().equals(customerId)) {
+            throw new AccessDeniedException("Cannot order for customer with id " + customerId + " because the authenticated user is not a customer");
+        }
     }
 
     private ShippingCostService.CalculationResult calculateShippingCOst(ShippingInput shippingInput) {
