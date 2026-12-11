@@ -9,8 +9,7 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.o
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.AbstractPresentationIT;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
-import com.algaworks.algashop.ordering.utils.MockJwtDecoderFactory;
-import io.restassured.RestAssured;
+import com.algaworks.algashop.ordering.utils.MockJwtFactory;
 import org.assertj.core.api.Assertions;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.*;
@@ -53,10 +52,10 @@ public class OrderControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldReturnOnlyAuthenticatedCustomersOrders() {
         assertOrdersBelongToCustomer(
-                MockJwtDecoderFactory.JOHN_CUSTOMER_TOKEN_VALUE,
+                MockJwtFactory.JOHN_CUSTOMER_TOKEN_VALUE,
                 validCustomerId);
         assertOrdersBelongToCustomer(
-                MockJwtDecoderFactory.SOPHIA_CUSTOMER_TOKEN_VALUE,
+                MockJwtFactory.SOPHIA_CUSTOMER_TOKEN_VALUE,
                 UUID.fromString("f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1"));
     }
 

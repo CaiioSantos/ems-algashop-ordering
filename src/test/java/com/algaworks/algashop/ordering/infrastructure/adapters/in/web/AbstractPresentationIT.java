@@ -1,10 +1,9 @@
 package com.algaworks.algashop.ordering.infrastructure.adapters.in.web;
 
 import com.algaworks.algashop.ordering.utils.MockJwtDecoderConfig;
-import com.algaworks.algashop.ordering.utils.MockJwtDecoderFactory;
+import com.algaworks.algashop.ordering.utils.MockJwtFactory;
 import com.algaworks.algashop.ordering.utils.TestContainerPostgresSqlConfig;
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.extension.responsetemplating.ResponseTemplateTransformer;
 import io.restassured.RestAssured;
 import io.restassured.path.json.config.JsonPathConfig;
 import io.restassured.specification.RequestSpecification;
@@ -12,7 +11,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static io.restassured.config.JsonConfig.jsonConfig;
 import static org.springframework.cloud.contract.wiremock.WireMockSpring.options;
@@ -47,15 +45,15 @@ public abstract class AbstractPresentationIT {
     }
 
     protected RequestSpecification givenAuthenticated() {
-        return givenAuthenticated(MockJwtDecoderFactory.DEFAULT_TOKEN_VALUE);
+        return givenAuthenticated(MockJwtFactory.DEFAULT_TOKEN_VALUE);
     }
 
     protected RequestSpecification givenWithExpiredToken() {
-        return givenAuthenticated(MockJwtDecoderFactory.EXPIRED_TOKEN_VALUE);
+        return givenAuthenticated(MockJwtFactory.EXPIRED_TOKEN_VALUE);
     }
 
     protected RequestSpecification givenAuthenticatedWithNoScopeToken() {
-        return givenAuthenticated(MockJwtDecoderFactory.NO_SCOPE_TOKEN_VALUE);
+        return givenAuthenticated(MockJwtFactory.NO_SCOPE_TOKEN_VALUE);
     }
 
     protected static void initWireMock() {

@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-public class MockJwtDecoderFactory {
+public class MockJwtFactory {
 
     public static final String DEFAULT_ISSUER_URI = "http://auth.algashop.local:8081";
 
@@ -33,7 +33,8 @@ public class MockJwtDecoderFactory {
 
     private static final String JOHN_CUSTOMER_ID = "6e148bd5-47f6-4022-b9da-07cfaa294f7a";
     private static final String SOPHIA_CUSTOMER_ID = "f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1";
-
+    private static final String DEFAULT_ROLE = "CUSTOMER";
+    private static final String[] DEFAULT_AUDIENCES = {"ecommerce-web-app"};
 
     public static JwtDecoder createMockJwtDecoder() {
         JwtDecoder jwtDecoder = Mockito.mock(JwtDecoder.class);
@@ -49,34 +50,34 @@ public class MockJwtDecoderFactory {
 
         Mockito.when(jwtDecoder.decode(JOHN_CUSTOMER_TOKEN_VALUE))
                 .thenReturn(buildJwt(JOHN_CUSTOMER_TOKEN_VALUE, JOHN_CUSTOMER_ID,
-                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER"));
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER", DEFAULT_AUDIENCES));
 
         Mockito.when(jwtDecoder.decode(SOPHIA_CUSTOMER_TOKEN_VALUE))
                 .thenReturn(buildJwt(SOPHIA_CUSTOMER_TOKEN_VALUE, SOPHIA_CUSTOMER_ID,
-                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER"));
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER", DEFAULT_AUDIENCES));
 
         return jwtDecoder;
     }
 
     private static Jwt buildDefaultJwt() {
-        return buildJwt(DEFAULT_TOKEN_VALUE, DEFAULT_SUBJECT, DEFAULT_ISSUER_URI, DEFAULT_SCOPES);
+        return buildJwt(DEFAULT_TOKEN_VALUE, DEFAULT_SUBJECT, DEFAULT_ISSUER_URI, DEFAULT_SCOPES, DEFAULT_ROLE, DEFAULT_AUDIENCES);
     }
 
     private static Jwt buildNoScopeJwt() {
-        return buildJwt(NO_SCOPE_TOKEN_VALUE, DEFAULT_SUBJECT, DEFAULT_ISSUER_URI, new String[0]);
+        return buildJwt(NO_SCOPE_TOKEN_VALUE, DEFAULT_SUBJECT, DEFAULT_ISSUER_URI, new String[]{}, DEFAULT_ROLE, DEFAULT_AUDIENCES);
     }
 
-    public static Jwt buildJwt(String tokenValue, String subject, String issuer, String[] scopes) {
-        return buildJwt(tokenValue, subject, issuer, scopes, null);
-    }
 
-    private static Jwt buildJwt(String tokenValue, String subject, String issuer, String[] scopes, String role) {
+    public static Jwt buildJwt(String tokenValue, String subject,
+                               String issuer, String[] scopes, String role, String[] audiences) {
         Instant now = Instant.now();
         Instant expiresAt = now.plusSeconds(600);
 
         Map<String, Object> claims = new HashMap<>();
         claims.put("sub", subject);
         claims.put("iss", issuer);
+        claims.put("role", role);
+        claims.put("aud", audiences);
 
         if (scopes != null && scopes.length > 0) {
             claims.put("scope", String.join(" ", scopes));
