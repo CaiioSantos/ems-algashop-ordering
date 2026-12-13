@@ -1,7 +1,7 @@
 package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
-import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerId;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingWithShoppingCart;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
@@ -40,7 +40,7 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
     private final BillingInputDisassembler billingInputDisassembler;
     private final ShippingInputDisassembler shippingInputDisassembler;
 
-    private final SecurityCheckApplicationService checkApplicationService;
+    private final SecurityChecks checkApplicationService;
 
     @Transactional
     public String checkout(CheckoutInput input) {
@@ -82,7 +82,7 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
     }
 
     private void verifyCanOrderFor(CustomerId customerId) {
-        if (!checkApplicationService.isCustomer() && checkApplicationService.getAuthenticatedUserId().equals(customerId)) {
+        if (!checkApplicationService.canOrderFor(customerId.value())) {
             throw new AccessDeniedException("Cannot order for customer with id " + customerId + " because the authenticated user is not a customer");
         }
     }

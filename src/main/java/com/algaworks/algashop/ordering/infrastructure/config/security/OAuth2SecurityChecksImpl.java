@@ -1,6 +1,6 @@
 package com.algaworks.algashop.ordering.infrastructure.config.security;
 
-import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Slf4j
 @Service(value = "securityCheck")
-public class OAuth2SecurityCheckApplicationServiceImpl implements SecurityCheckApplicationService {
+public class OAuth2SecurityChecksImpl implements SecurityChecks {
 
     public static final String ROLE_CUSTOMER = "ROLE_CUSTOMER";
 
@@ -76,6 +76,14 @@ public class OAuth2SecurityCheckApplicationServiceImpl implements SecurityCheckA
     @Override
     public boolean isCustomer() {
         return this.hasAuthority(ROLE_CUSTOMER);
+    }
+
+    @Override
+    public boolean canOrderFor(UUID customerId) {
+        if (customerId == null) {
+            return false;
+        }
+        return isCustomer() && getAuthenticatedUserId().equals(customerId);
     }
 
     private boolean hasAuthority(String scopeUserWrite) {

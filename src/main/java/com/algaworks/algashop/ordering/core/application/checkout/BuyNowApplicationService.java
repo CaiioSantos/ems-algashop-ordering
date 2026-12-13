@@ -2,7 +2,7 @@ package com.algaworks.algashop.ordering.core.application.checkout;
 
 import com.algaworks.algashop.ordering.core.application.order.BillingInputDisassembler;
 import com.algaworks.algashop.ordering.core.application.order.ShippingInputDisassembler;
-import com.algaworks.algashop.ordering.core.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.commons.Quantity;
 import com.algaworks.algashop.ordering.core.domain.model.commons.ZipCode;
@@ -21,9 +21,7 @@ import com.algaworks.algashop.ordering.core.ports.in.checkout.BuyNowInput;
 import com.algaworks.algashop.ordering.core.ports.in.checkout.ForBuyingProduct;
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
 import jakarta.validation.constraints.NotNull;
-import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
@@ -44,7 +42,7 @@ public class BuyNowApplicationService implements ForBuyingProduct {
     private final ShippingInputDisassembler shippingInputDisassembler;
     private final BillingInputDisassembler billingInputDisassembler;
 
-    private final SecurityCheckApplicationService checkApplicationService;
+    private final SecurityChecks checkApplicationService;
 
 
     public BuyNowApplicationService(BuyNowService buyNowService, ProductCatalogService productCatalogService,
@@ -52,7 +50,7 @@ public class BuyNowApplicationService implements ForBuyingProduct {
                                     Orders orders, Customers customers,
                                     ShippingInputDisassembler shippingInputDisassembler,
                                     BillingInputDisassembler billingInputDisassembler,
-                                    SecurityCheckApplicationService checkApplicationService) {
+                                    SecurityChecks checkApplicationService) {
         this.buyNowService = buyNowService;
         this.productCatalogService = productCatalogService;
         this.shippingCostService = shippingCostService;
@@ -99,7 +97,7 @@ public class BuyNowApplicationService implements ForBuyingProduct {
     }
 
     private void verifyCanOrderFor(@NotNull UUID customerId) {
-        if (!checkApplicationService.isCustomer() && checkApplicationService.getAuthenticatedUserId().equals(customerId)) {
+        if (!checkApplicationService.canOrderFor(customerId)) {
             throw new AccessDeniedException("Cannot order for customer with id " + customerId + " because the authenticated user is not a customer");
         }
     }
