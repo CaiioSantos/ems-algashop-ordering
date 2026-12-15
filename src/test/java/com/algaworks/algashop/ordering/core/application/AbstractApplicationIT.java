@@ -14,5 +14,4 @@ import org.springframework.transaction.annotation.Transactional;
 @Import({TestContainerPostgresSqlConfig.class, MockJwtDecoderConfig.class})
 @WithMockJwt
 public abstract class AbstractApplicationIT {
-
 }
