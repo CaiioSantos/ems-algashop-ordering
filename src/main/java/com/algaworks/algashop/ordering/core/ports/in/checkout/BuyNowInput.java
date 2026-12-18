@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.core.ports.in.checkout;
 
 import com.algaworks.algashop.ordering.core.ports.in.order.ShippingInput;
 import com.algaworks.algashop.ordering.core.ports.in.order.BillingData;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -25,7 +26,7 @@ public class BuyNowInput {
     @NotNull
     private UUID productId;
 
-    @NotNull
+    @JsonIgnore
     private UUID customerId;
 
     @NotNull

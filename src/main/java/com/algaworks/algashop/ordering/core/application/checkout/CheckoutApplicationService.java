@@ -46,7 +46,11 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
     public String checkout(CheckoutInput input) {
         Objects.requireNonNull(input);
         PaymentMethod paymentMethod = PaymentMethod.valueOf(input.getPaymentMethod());
+        CustomerId customerId = new CustomerId(input.getCustomerId());
+        Customer customer = customers.ofId(customerId)
+                .orElseThrow(() -> new CustomerNotFoundException(customerId));
         CreditCardId creditCardId = null;
+
 
         if (paymentMethod.equals(PaymentMethod.CREDIT_CARD)) {
             if (input.getCreditCardId() == null) {
@@ -55,7 +59,7 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
             creditCardId = new CreditCardId(input.getCreditCardId());
         }
 
-        ShoppingCart shoppingCart = shoppingCarts.ofId(new ShoppingCartId(input.getShoppingCartId()))
+        ShoppingCart shoppingCart = shoppingCarts.ofCustomer(customerId)
                 .orElseThrow(() -> new ShoppingCartNotFoundException());
 
 
@@ -65,7 +69,6 @@ public class CheckoutApplicationService implements ForBuyingWithShoppingCart {
 
         this.verifyCanOrderFor(shoppingCart.customerId());
 
-        Customer customer = customers.ofId(shoppingCart.customerId()).orElseThrow(() -> new CustomerNotFoundException());
 
         Order order = checkoutService.checkout(
                 customer,

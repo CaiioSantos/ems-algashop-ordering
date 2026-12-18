@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -47,6 +48,13 @@ public class ForObtainingOrdersJpaRepositoryImpl implements ForObtainingOrders {
             return new PageImpl<>(new ArrayList<>(), request,totalQueryResult);
         }
         return this.filterQuery(pageFilter, totalQueryResult);
+    }
+
+    @Override
+    public OrderDetailOutput findByIdAndCustomerId(String id, UUID customerId) {
+        OrderPersistenceEntity orderPersistenceEntity = (OrderPersistenceEntity) repository.findByIdAndCustomerId(new OrderId(id).value().toLong(), customerId)
+                .orElseThrow(() -> new OrderNotFoundException());
+        return mapper.convert(orderPersistenceEntity,OrderDetailOutput.class);
     }
 
     private Long countTotalQueryResults(OrderFilter pageFilter) {
