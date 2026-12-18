@@ -31,11 +31,15 @@ public class Customer
     private Long version;
 
     @Builder(builderClassName = "BrandNewCustomerBuild", builderMethodName = "brandNew")
-    private static  Customer createBrandNew(FullName fullName, BirthDate birthDate, Email email,
+    private static  Customer createBrandNew(CustomerId customerId, FullName fullName, BirthDate birthDate, Email email,
                                      Phone phone, Document document, Boolean promotionNotificationsAllowed,
                                      Address address){
+
+        if (customerId == null){
+            customerId = new CustomerId();
+        }
         Customer customer = new Customer(
-                new CustomerId(),
+                customerId,
                 null,
                 fullName,
                 birthDate,

@@ -31,18 +31,10 @@ public class SecurityAnnotations {
             ElementType.TYPE
     })
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAuthority('SCOPE_customers:read')")
+    @PreAuthorize("hasAuthority('SCOPE_customers:read') and not hasRole('CUSTOMER')")
     public @interface CanReadCustomers {
     }
 
-    @Target({
-            ElementType.METHOD,
-            ElementType.TYPE
-    })
-    @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAuthority('SCOPE_customers:write')")
-    public @interface CanWriteCustomers {
-    }
     @Target({
             ElementType.METHOD,
             ElementType.TYPE
@@ -69,4 +61,21 @@ public class SecurityAnnotations {
     public @interface CanPreviewShippingCosts {
     }
 
+    @Target({
+            ElementType.METHOD,
+            ElementType.TYPE
+    })
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_customers:write') and hasRole('CUSTOMER')")
+    public @interface CanWriteMyCustomerProfile {
+    }
+
+    @Target({
+            ElementType.METHOD,
+            ElementType.TYPE
+    })
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_customers:read') and hasRole('CUSTOMER')")
+    public @interface CanReadMyCustomerProfile {
+    }
 }
