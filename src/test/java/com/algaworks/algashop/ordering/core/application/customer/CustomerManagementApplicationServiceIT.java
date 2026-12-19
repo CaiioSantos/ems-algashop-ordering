@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.core.application.customer;
 
 
 import com.algaworks.algashop.ordering.core.application.AbstractApplicationIT;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import com.algaworks.algashop.ordering.core.ports.in.customer.CustomerInput;
 import com.algaworks.algashop.ordering.core.ports.in.customer.CustomerUpdateInput;
 import com.algaworks.algashop.ordering.core.ports.out.customer.ForNotifyingCustomers;
@@ -34,6 +35,9 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @MockitoSpyBean
     private ForNotifyingCustomers customerNotificationService;
 
+    @MockitoSpyBean
+    private SecurityChecks securityChecks;
+
     @Autowired
     private ForObtainingCustomers customerQueryService;
 
@@ -41,7 +45,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     void shouldRegister() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
 
         Assertions.assertThat(customerId).isNotNull();
 
@@ -68,7 +72,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     void shouldUpdate() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
 
         CustomerUpdateInput updateInput = CustomerUpdateInputTestDataBuilder.aCostumerUpdate().build();
         Assertions.assertThat(customerId).isNotNull();
@@ -88,7 +92,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     void shouldArchive() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
 
 
         customerManagementApplicationService.archive(customerId);
@@ -133,7 +137,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     public void shouldThrowCustomerArchivedExceptionWhenArchivingAlreadyArchivedCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
         Assertions.assertThat(customerId).isNotNull();
 
         customerManagementApplicationService.archive(customerId);
@@ -145,7 +149,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     void shouldChangeEmail() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
 
         customerManagementApplicationService.changeEmail(customerId,"teste@Email.com");
 
@@ -165,7 +169,7 @@ class CustomerManagementApplicationServiceIT extends AbstractApplicationIT {
     @Test
     public void shouldThrowCustomerArchivedExceptionWhenChangeEmailAlreadyArchivedCustomer() {
         CustomerInput input = CustomerInputTestDataBuilder.aCustumer().build();
-        UUID customerId = customerManagementApplicationService.create(input);
+        UUID customerId = customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(),input);
         Assertions.assertThat(customerId).isNotNull();
 
         customerManagementApplicationService.archive(customerId);

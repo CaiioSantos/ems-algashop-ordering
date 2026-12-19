@@ -53,6 +53,10 @@ public abstract class AbstractPresentationIT {
         return givenAuthenticated(MockJwtFactory.DEFAULT_TOKEN_VALUE);
     }
 
+    protected RequestSpecification givenAuthenticatedUnknownCustomer() {
+        return givenAuthenticated(MockJwtFactory.UNKNOWN_CUSTOMER_TOKEN_VALUE);
+    }
+
     protected RequestSpecification givenWithExpiredToken() {
         return givenAuthenticated(MockJwtFactory.EXPIRED_TOKEN_VALUE);
     }

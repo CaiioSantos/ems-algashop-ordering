@@ -63,7 +63,7 @@ public class OrderControllerIT extends AbstractPresentationIT {
         givenAuthenticated(token)
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .get("/api/v1/orders")
+                .get("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .statusCode(HttpStatus.OK.value())
@@ -80,7 +80,7 @@ public class OrderControllerIT extends AbstractPresentationIT {
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(json)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -109,7 +109,7 @@ public class OrderControllerIT extends AbstractPresentationIT {
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(input)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -137,7 +137,7 @@ public class OrderControllerIT extends AbstractPresentationIT {
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(json)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -148,16 +148,16 @@ public class OrderControllerIT extends AbstractPresentationIT {
     @Test
     public void shouldNotCreateOrderUsingProductWhenCustomerWasNotFound() {
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product-and-invalid-customer.json");
-        givenAuthenticated()
+        givenAuthenticatedUnknownCustomer()
                 .accept(MediaType.APPLICATION_JSON_VALUE)
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(json)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
-                .statusCode(HttpStatus.FORBIDDEN.value());
+                .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value());
     }
 
 
@@ -171,7 +171,7 @@ public class OrderControllerIT extends AbstractPresentationIT {
                 .contentType("application/vnd.order-with-shopping-cart.v1+json; charset=UTF-8")
                 .body(json)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .statusCode(HttpStatus.CREATED.value())

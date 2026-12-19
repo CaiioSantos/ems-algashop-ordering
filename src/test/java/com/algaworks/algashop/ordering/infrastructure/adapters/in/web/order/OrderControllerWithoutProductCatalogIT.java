@@ -5,6 +5,7 @@ import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.o
 import com.algaworks.algashop.ordering.infrastructure.adapters.out.persistence.shoppingcart.ShoppingCartPersistenceEntityRepository;
 import com.algaworks.algashop.ordering.infrastructure.adapters.in.web.AbstractPresentationIT;
 import com.algaworks.algashop.ordering.utils.AlgaShopResourceUtils;
+import com.algaworks.algashop.ordering.utils.MockJwtFactory;
 import io.restassured.RestAssured;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,7 +58,7 @@ public class OrderControllerWithoutProductCatalogIT extends AbstractPresentation
                 .contentType("application/vnd.order-with-product.v1+json")
                 .body(json)
                 .when()
-                .post("/api/v1/orders")
+                .post("/api/v1/orders/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)

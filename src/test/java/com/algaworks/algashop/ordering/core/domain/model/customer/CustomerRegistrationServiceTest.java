@@ -26,6 +26,7 @@ class CustomerRegistrationServiceTest {
                 .thenReturn(true);
 
         Customer customer = customerRegistrationService.register(
+                new CustomerId(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value()),
                 new FullName("John", "Doe"),
                 new BirthDate(LocalDate.of(1991,7,5)),
                 new Email("teste@teste.com"),

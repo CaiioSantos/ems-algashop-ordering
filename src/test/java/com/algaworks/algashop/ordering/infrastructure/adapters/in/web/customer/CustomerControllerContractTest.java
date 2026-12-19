@@ -2,6 +2,7 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.customer;
 
 import com.algaworks.algashop.ordering.core.application.customer.CustomerOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerSummaryOutputTestDataBuilder;
+import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
 import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
 import com.algaworks.algashop.ordering.core.ports.in.customer.*;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerManagementApplicationService;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -43,6 +45,9 @@ class CustomerControllerContractTest {
     @MockitoBean
     private ForQueryingShoppingCarts shoppingCartQueryService;
 
+    @MockitoSpyBean
+    private SecurityChecks securityChecks;
+
     @BeforeEach
     void setupAll() {
         RestAssuredMockMvc.mockMvc(MockMvcBuilders.webAppContextSetup(context)
@@ -55,7 +60,7 @@ class CustomerControllerContractTest {
     void createCustomerContract() {
         CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
         UUID customerId = UUID.randomUUID();
-        Mockito.when(customerManagementApplicationService.create((Mockito.any(CustomerInput.class))))
+        Mockito.when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
                 .thenReturn(customerId);
 
         Mockito.when(customerQueryService.findById((Mockito.any(UUID.class))))
@@ -285,7 +290,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError409Contract() {
-        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
                 .thenThrow(CustomerEmailsInUseException.class);
 
         String jsonInput = """
@@ -330,7 +335,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError422Contract() {
-        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
                 .thenThrow(DomainException.class);
 
         String jsonInput = """
@@ -375,7 +380,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError500Contract() {
-        Mockito.when(customerManagementApplicationService.create(Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
                 .thenThrow(RuntimeException.class);
 
         String jsonInput = """
