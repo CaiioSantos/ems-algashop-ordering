@@ -17,6 +17,8 @@ import org.springframework.http.MediaType;
 
 import java.util.UUID;
 
+import static com.algaworks.algashop.ordering.utils.MockJwtFactory.JANE_CUSTOMER_TOKEN_VALUE;
+
 public class ShoppingCartControllerIT extends AbstractPresentationIT {
 
     @LocalServerPort
@@ -29,6 +31,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
     private CustomerPersistenceEntityRepository customerRepository;
 
     private static final UUID validCustomerId = UUID.fromString("6e148bd5-47f6-4022-b9da-07cfaa294f7a");
+    private static final UUID janeCustomerId = UUID.fromString("3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d");
     private static final UUID validShoppingCartId = UUID.fromString("4f31582a-66e6-4601-a9d3-ff608c2d4461");
 
     @BeforeEach
@@ -48,18 +51,16 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
 
     @Test
     public void shouldCreateShoppingCart() {
-        String json = AlgaShopResourceUtils.readContent("json/create-shopping-cart.json");
-
-        UUID createdShoppingCartId = givenAuthenticated()
+        UUID createdShoppingCartId = givenAuthenticated(JANE_CUSTOMER_TOKEN_VALUE)
                 .accept(MediaType.APPLICATION_JSON_VALUE)
-                .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .body(json)
                 .when()
-                .post("/api/v1/shopping-carts")
+                .post("/api/v1/customers/me/shopping-cart")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .statusCode(HttpStatus.CREATED.value())
+                .header("Location", Matchers.equalTo("/api/v1/customers/me/shopping-cart"))
+                .body("customerId", Matchers.equalTo(janeCustomerId.toString()))
                 .body("id", Matchers.not(Matchers.emptyString()))
                 .extract()
                 .jsonPath()
@@ -69,6 +70,8 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
                 shoppingCartPersistenceEntityRepository.existsById(createdShoppingCartId);
 
         Assertions.assertThat(shoppingCartExists).isTrue();
+        Assertions.assertThat(shoppingCartPersistenceEntityRepository.findById(createdShoppingCartId).orElseThrow().getCustomerId())
+                .isEqualTo(janeCustomerId);
 
     }
 
@@ -81,7 +84,7 @@ public class ShoppingCartControllerIT extends AbstractPresentationIT {
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(json)
                 .when()
-                .post("/api/v1/shopping-carts/{shoppingCartId}/items", validShoppingCartId)
+                .post("/api/v1/customers/me/shopping-cart/items")
                 .then()
                 .assertThat()
                 .statusCode(HttpStatus.NO_CONTENT.value());

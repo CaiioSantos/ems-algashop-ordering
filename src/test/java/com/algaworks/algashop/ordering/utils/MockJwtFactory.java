@@ -31,7 +31,9 @@ public class MockJwtFactory {
     public static final String EXPIRED_TOKEN_VALUE = "fake.jwt.expired";
     public static final String JOHN_CUSTOMER_TOKEN_VALUE = "fake.jwt.john.customer";
     public static final String SOPHIA_CUSTOMER_TOKEN_VALUE = "fake.jwt.sophia.customer";
+    public static final String JANE_CUSTOMER_TOKEN_VALUE = "fake.jwt.jane.customer";
     public static final String UNKNOWN_CUSTOMER_TOKEN_VALUE = "fake.jwt.unknown.customer";
+    public static final String ADMIN_TOKEN_VALUE = "fake.jwt.admin";
 
     private static final String JOHN_CUSTOMER_ID = "6e148bd5-47f6-4022-b9da-07cfaa294f7a";
     private static final String SOPHIA_CUSTOMER_ID = "f6a7b8c9-d0e1-f2a3-b4c5-d6e7f8a9b0c1";
@@ -58,9 +60,17 @@ public class MockJwtFactory {
                 .thenReturn(buildJwt(SOPHIA_CUSTOMER_TOKEN_VALUE, SOPHIA_CUSTOMER_ID,
                         DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER", DEFAULT_AUDIENCES));
 
+        Mockito.when(jwtDecoder.decode(JANE_CUSTOMER_TOKEN_VALUE))
+                .thenReturn(buildJwt(JANE_CUSTOMER_TOKEN_VALUE, "3a4b5c6d-7e8f-9a0b-1c2d-3e4f5a6b7c8d",
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER", DEFAULT_AUDIENCES));
+
         Mockito.when(jwtDecoder.decode(UNKNOWN_CUSTOMER_TOKEN_VALUE))
                 .thenReturn(buildJwt(UNKNOWN_CUSTOMER_TOKEN_VALUE, "00000000-0000-0000-0000-000000000000",
                         DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "CUSTOMER", DEFAULT_AUDIENCES));
+
+        Mockito.when(jwtDecoder.decode(ADMIN_TOKEN_VALUE))
+                .thenReturn(buildJwt(ADMIN_TOKEN_VALUE, "admin-id",
+                        DEFAULT_ISSUER_URI, DEFAULT_SCOPES, "ADMIN", DEFAULT_AUDIENCES));
 
         return jwtDecoder;
     }

@@ -32,23 +32,6 @@ public class SecurityAnnotations {
             ElementType.TYPE
     })
     @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:read')")
-    public @interface CanReadShoppingCarts {
-    }
-
-    @Target({
-            ElementType.METHOD,
-            ElementType.TYPE
-    })
-    @Retention(RetentionPolicy.RUNTIME)
-    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:write')")
-    public @interface CanWriteShoppingCarts {
-    }
-    @Target({
-            ElementType.METHOD,
-            ElementType.TYPE
-    })
-    @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasAuthority('SCOPE_shipping-costs:preview')")
     public @interface CanPreviewShippingCosts {
     }
@@ -87,5 +70,32 @@ public class SecurityAnnotations {
     @Retention(RetentionPolicy.RUNTIME)
     @PreAuthorize("hasAuthority('SCOPE_orders:write') and hasRole('CUSTOMER')")
     public @interface CanWriteMyOrders {
+    }
+
+    @Target({
+            ElementType.METHOD,
+            ElementType.TYPE
+    })
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:write') and hasRole('CUSTOMER')")
+    public @interface CanWriteMyShoppingCart {
+    }
+
+    @Target({
+            ElementType.METHOD,
+            ElementType.TYPE
+    })
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:read') and hasRole('CUSTOMER')")
+    public @interface CanReadMyShoppingCart {
+    }
+
+    @Target({
+            ElementType.METHOD,
+            ElementType.TYPE
+    })
+    @Retention(RetentionPolicy.RUNTIME)
+    @PreAuthorize("hasAuthority('SCOPE_shopping-carts:read') and not hasRole('CUSTOMER')")
+    public @interface CanReadShoppingCarts {
     }
 }

@@ -2,7 +2,7 @@ package com.algaworks.algashop.ordering.core.ports.in.shoppingcart;
 
 import java.util.UUID;
 
-public interface ForManagingShoppintCarts {
+public interface ForManagingShoppingCarts {
 
     UUID create(UUID customerId);
 

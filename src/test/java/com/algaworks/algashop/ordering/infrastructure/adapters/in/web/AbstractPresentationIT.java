@@ -61,6 +61,10 @@ public abstract class AbstractPresentationIT {
         return givenAuthenticated(MockJwtFactory.EXPIRED_TOKEN_VALUE);
     }
 
+    protected RequestSpecification givenAuthenticatedAdmin() {
+        return givenAuthenticated(MockJwtFactory.ADMIN_TOKEN_VALUE);
+    }
+
     protected RequestSpecification givenAuthenticatedWithNoScopeToken() {
         return givenAuthenticated(MockJwtFactory.NO_SCOPE_TOKEN_VALUE);
     }

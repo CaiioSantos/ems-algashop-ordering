@@ -72,6 +72,18 @@ public class OrderControllerIT extends AbstractPresentationIT {
     }
 
     @Test
+    public void shouldListOrdersWhenAuthenticatedAsAdmin() {
+        givenAuthenticatedAdmin()
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .get("/api/v1/orders")
+                .then()
+                .assertThat()
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .statusCode(HttpStatus.OK.value());
+    }
+
+    @Test
     public void shouldCreateOrderUsingProduct() {
         String json = AlgaShopResourceUtils.readContent("json/create-order-with-product.json");
 

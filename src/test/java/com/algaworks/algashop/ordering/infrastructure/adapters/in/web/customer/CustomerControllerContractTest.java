@@ -2,10 +2,11 @@ package com.algaworks.algashop.ordering.infrastructure.adapters.in.web.customer;
 
 import com.algaworks.algashop.ordering.core.application.customer.CustomerOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.customer.CustomerSummaryOutputTestDataBuilder;
+import com.algaworks.algashop.ordering.core.application.shoppingcart.ShoppingCartOutputTestDataBuilder;
 import com.algaworks.algashop.ordering.core.application.security.SecurityChecks;
+import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerTestDataBuilder;
 import com.algaworks.algashop.ordering.core.ports.in.commons.AddressData;
 import com.algaworks.algashop.ordering.core.ports.in.customer.*;
-import com.algaworks.algashop.ordering.core.application.customer.CustomerManagementApplicationService;
 import com.algaworks.algashop.ordering.core.ports.in.shoppingcart.ForQueryingShoppingCarts;
 import com.algaworks.algashop.ordering.core.domain.model.DomainException;
 import com.algaworks.algashop.ordering.core.domain.model.customer.CustomerEmailsInUseException;
@@ -15,13 +16,13 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.mockito.ArgumentMatchers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -30,7 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-@WebMvcTest(controllers = CustomerController.class)
+@WebMvcTest(controllers = {CustomerController.class, MyCustomerController.class})
 class CustomerControllerContractTest {
 
     @Autowired
@@ -45,8 +46,11 @@ class CustomerControllerContractTest {
     @MockitoBean
     private ForQueryingShoppingCarts shoppingCartQueryService;
 
-    @MockitoSpyBean
+    @MockitoBean
     private SecurityChecks securityChecks;
+
+    private static final UUID AUTHENTICATED_CUSTOMER_ID = UUID.fromString("6e148bd5-47f6-4022-b9da-07cfaa294f7a");
+
 
     @BeforeEach
     void setupAll() {
@@ -54,14 +58,17 @@ class CustomerControllerContractTest {
                 .defaultResponseCharacterEncoding(StandardCharsets.UTF_8)
                 .build());
         RestAssuredMockMvc.enableLoggingOfRequestAndResponseIfValidationFails();
+        Mockito.when(securityChecks.getAuthenticatedUserId()).thenReturn(CustomerTestDataBuilder.DEFAULT_CUSTOMER_ID.value());
+
     }
 
     @Test
     void createCustomerContract() {
-        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing().build();
-        UUID customerId = UUID.randomUUID();
-        Mockito.when(customerManagementApplicationService.create(securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
-                .thenReturn(customerId);
+        CustomerOutput customerOutput = CustomerOutputTestDataBuilder.existing()
+                .id(AUTHENTICATED_CUSTOMER_ID)
+                .build();
+        Mockito.when(customerManagementApplicationService.create(ArgumentMatchers.eq(AUTHENTICATED_CUSTOMER_ID), Mockito.any(CustomerInput.class)))
+                .thenReturn(AUTHENTICATED_CUSTOMER_ID);
 
         Mockito.when(customerQueryService.findById((Mockito.any(UUID.class))))
                 .thenReturn(customerOutput);
@@ -94,12 +101,12 @@ class CustomerControllerContractTest {
                     .body(jsonInput)
                     .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                    .post("/api/v1/customers")
+                    .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .statusCode(HttpStatus.CREATED.value())
-                .header("Location", Matchers.containsString("/api/v1/customers/"+ customerId))
+                .header("Location", Matchers.containsString("/api/v1/customers/me"))
                         .body(
                                 "id", Matchers.notNullValue(),
                                 "registeredAt", Matchers.notNullValue(),
@@ -150,7 +157,7 @@ class CustomerControllerContractTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(jsonInput)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -290,7 +297,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError409Contract() {
-        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create(ArgumentMatchers.eq(AUTHENTICATED_CUSTOMER_ID), Mockito.any(CustomerInput.class)))
                 .thenThrow(CustomerEmailsInUseException.class);
 
         String jsonInput = """
@@ -320,7 +327,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -335,7 +342,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError422Contract() {
-        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create(ArgumentMatchers.eq(AUTHENTICATED_CUSTOMER_ID), Mockito.any(CustomerInput.class)))
                 .thenThrow(DomainException.class);
 
         String jsonInput = """
@@ -365,13 +372,13 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
-                .statusCode(HttpStatus.UNPROCESSABLE_ENTITY.value())
+                .statusCode(HttpStatus.UNPROCESSABLE_CONTENT.value())
                 .body(
-                        "status", Matchers.is(HttpStatus.UNPROCESSABLE_ENTITY.value()),
+                        "status", Matchers.is(HttpStatus.UNPROCESSABLE_CONTENT.value()),
                         "type", Matchers.is("/errors/unprocessable-entity"),
                         "title", Matchers.notNullValue(),
                         "instance", Matchers.notNullValue()
@@ -380,7 +387,7 @@ class CustomerControllerContractTest {
 
     @Test
     public void createCustomerError500Contract() {
-        Mockito.when(customerManagementApplicationService.create( securityChecks.getAuthenticatedUserId(), Mockito.any(CustomerInput.class)))
+        Mockito.when(customerManagementApplicationService.create(ArgumentMatchers.eq(AUTHENTICATED_CUSTOMER_ID), Mockito.any(CustomerInput.class)))
                 .thenThrow(RuntimeException.class);
 
         String jsonInput = """
@@ -410,7 +417,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .post("/api/v1/customers")
+                .post("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
@@ -428,7 +435,6 @@ class CustomerControllerContractTest {
         DateTimeFormatter formatter = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
         AddressData address = customer.getAddress();
 
-        UUID customerId = UUID.randomUUID();
         Mockito.when(customerQueryService.findById(Mockito.any(UUID.class)))
                 .thenReturn(customer);
 
@@ -459,7 +465,7 @@ class CustomerControllerContractTest {
                 .body(jsonInput)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .put("/api/v1/customers/{customerId}", customerId)
+                .put("/api/v1/customers/me")
                 .then()
                 .assertThat()
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -487,20 +493,25 @@ class CustomerControllerContractTest {
     }
 
     @Test
-    public void deleteCustomerContract() {
-        CustomerOutput customer = CustomerOutputTestDataBuilder.existing().build();
-
+    public void findCustomerShoppingCartContract() {
         UUID customerId = UUID.randomUUID();
-        Mockito.when(customerQueryService.findById(Mockito.any(UUID.class)))
-                .thenReturn(customer);
+        var shoppingCart = ShoppingCartOutputTestDataBuilder.aShoppingCart()
+                .customerId(customerId)
+                .build();
+        Mockito.when(shoppingCartQueryService.findByCustomerId(customerId))
+                .thenReturn(shoppingCart);
 
         RestAssuredMockMvc
                 .given()
-                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
                 .when()
-                .delete("/api/v1/customers/{customerId}", customerId)
+                .get("/api/v1/customers/{customerId}/shopping-cart", customerId)
                 .then()
                 .assertThat()
-                .statusCode(HttpStatus.NO_CONTENT.value());
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .statusCode(HttpStatus.OK.value())
+                .body("id", Matchers.equalTo(shoppingCart.getId().toString()))
+                .body("customerId", Matchers.equalTo(customerId.toString()))
+                .body("totalItems", Matchers.equalTo(shoppingCart.getTotalItems()));
     }
 }
