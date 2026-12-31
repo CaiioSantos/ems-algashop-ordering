@@ -1,19 +1,31 @@
 spring:
+  config:
+    import:
+      - aws-secretsmanager:/secret/algashop/ordering/database?prefix=ordering.secrets.datasource.
+      - aws-parameterstore:/config/algashop/ordering?prefix=ordering.params
+  cloud:
+    aws:
+      credentials:
+        access-key: test
+        secret-key: test
+      region:
+        static: us-east-1
+      endpoint: http://algashop-localstack:4566
   cache:
     #type: none
     type: redis
   datasource:
-    url: jdbc:postgresql://localhost:5432/ordering
-    username: postgres
-    password: postgres
+    url: ${ordering.params.datasource.url}
+    username: ${ordering.secrets.datasource.username}
+    password: ${ordering.secrets.datasource.password}
   jpa:
     show-sql: true
   flyway:
     enabled: true
     locations: classpath:db/migration,classpath:db/testdata
-    user: postgres
-    password: postgres
-    url: jdbc:postgresql://localhost:5432/ordering
+    user: ${ordering.secrets.datasource.username}
+    password: ${ordering.secrets.datasource.password}
+    url: ${ordering.params.datasource.url}
   data:
     redis:
       host: localhost
