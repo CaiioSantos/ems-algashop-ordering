@@ -58,3 +58,13 @@ algashop:
     product-catalog:
       url: http://localhost:8083
       oauth2ClientRegistrationId: algashop-ordering-service-client
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://service-registry:8761/eureka
+    healthcheck:
+      enabled: true
+  instance:
+    instanceId: ${random.value}
+    prefer-ip-address: true
